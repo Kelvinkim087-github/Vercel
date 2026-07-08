@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "author": "Kelvin Kimathi",
   "description": "An STK Push App",
-  "main": ".vite/build/main.js",
+  "main": "api/index.js",
   "scripts": {
     "start": "node index.js",
     "dev": "npm run start",
@@ -41,5 +41,6 @@
   },
   "devDependencies": {
     "vite": "^5.4.21"
-  }
+  },
+  "type": "module"
 }
