@@ -364,6 +364,7 @@ const authTokenManager = new AuthTokenManager();
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Safaricom Daraja webhooks and server-to-server requests have no origin header
       if (!origin) return callback(null, true);
 
       const allowedOrigins = [
@@ -371,20 +372,20 @@ app.use(
         "http://localhost:5173",
         "http://localhost:8080",
         "https://stk-mpesa-3.onrender.com",
-		  "vercel-five-omega-66.vercel.app",
+        "https://fly-6ub7.onrender.com",
       ];
 
       if (allowedOrigins.indexOf(origin) === -1) {
-        const msg =
-          "The CORS policy for this site does not allow access from the specified Origin.";
+        const msg = "The CORS policy for this site does not allow access from the specified Origin.";
         return callback(new Error(msg), false);
       }
       return callback(null, true);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-  }),
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+    optionsSuccessStatus: 200 // <-- CRITICAL FOR VERCEL: Automatically responds 200 OK to OPTIONS requests
+  })
 );
 
 app.use(express.json({ limit: "10mb" }));
