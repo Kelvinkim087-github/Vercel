@@ -1606,8 +1606,7 @@ app.post("/stk", generateToken, async (req, res) => {
         PartyA: mpesaPhone,
         PartyB: shortcode,
         PhoneNumber: mpesaPhone,
-        CallBackURL:
-          "https://altha-unsimular-pseudoclerically.ngrok-free.dev/callback",
+        CallBackURL: "https://vercel-five-omega-66.vercel.app/callback",
         AccountReference: mpesaPhone,
         TransactionDesc: "Payment",
       },
