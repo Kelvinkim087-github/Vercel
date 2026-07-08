@@ -403,17 +403,30 @@ app.use((req, res, next) => {
   next();
 });
 
-// Connect to MongoDB
-mongoose
-  .connect(MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
+const connectToMongo = async () => {
+  console.log("LOG STEP 1: connectToMongo wrapper function invoked.");
+  
+  if (mongoose.connection.readyState === 1) {
+    console.log("LOG STEP 2: Database already connected. Reusing connection.");
+    return;
+  }
+
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.error("CRITICAL ERROR: process.env.MONGODB_URI is undefined!");
+    throw new Error("Database URI string is missing from Environment Variables");
+  }
+
+  console.log("LOG STEP 3: Attempting raw mongoose.connect()...");
+  
+  await mongoose.connect(uri, {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
-  })
-  .then(() => console.log("Connected to MongoDB"))
-  .catch((err) => console.error("MongoDB connection error:", err));
+  });
+
+  console.log("LOG STEP 4: Mongoose connected successfully!");
+};
 
 // ====================
 // AUTH MIDDLEWARE
@@ -612,6 +625,8 @@ const handleSAPError = (error, req, res, endpoint) => {
 // Register - FIXED VERSION
 app.post("/register", async (req, res) => {
   try {
+await connectToMongo();
+	  
     const { user, pwd } = req.body;
     if (!user || !pwd) {
       return res
