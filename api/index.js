@@ -376,16 +376,22 @@ app.use(
       ];
 
       if (allowedOrigins.indexOf(origin) === -1) {
-        const msg = "The CORS policy for this site does not allow access from the specified Origin.";
+        const msg =
+          "The CORS policy for this site does not allow access from the specified Origin.";
         return callback(new Error(msg), false);
       }
       return callback(null, true);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-    optionsSuccessStatus: 200 // <-- CRITICAL FOR VERCEL: Automatically responds 200 OK to OPTIONS requests
-  })
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Requested-With",
+      "Accept",
+    ],
+    optionsSuccessStatus: 200, // <-- CRITICAL FOR VERCEL: Automatically responds 200 OK to OPTIONS requests
+  }),
 );
 
 app.use(express.json({ limit: "10mb" }));
@@ -402,10 +408,10 @@ app.use((req, res, next) => {
   });
   next();
 });
-
+// Ensure this function sits OUTSIDE your routes at the top level of the file
 const connectToMongo = async () => {
   console.log("LOG STEP 1: connectToMongo wrapper function invoked.");
-  
+
   if (mongoose.connection.readyState === 1) {
     console.log("LOG STEP 2: Database already connected. Reusing connection.");
     return;
@@ -414,20 +420,22 @@ const connectToMongo = async () => {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     console.error("CRITICAL ERROR: process.env.MONGODB_URI is undefined!");
-    throw new Error("Database URI string is missing from Environment Variables");
+    throw new Error(
+      "Database URI string is missing from Environment Variables",
+    );
   }
 
   console.log("LOG STEP 3: Attempting raw mongoose.connect()...");
-  
+
   await mongoose.connect(uri, {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
+    family: 4,
   });
 
   console.log("LOG STEP 4: Mongoose connected successfully!");
 };
-
 // ====================
 // AUTH MIDDLEWARE
 // ====================
@@ -625,8 +633,6 @@ const handleSAPError = (error, req, res, endpoint) => {
 // Register - FIXED VERSION
 app.post("/register", async (req, res) => {
   try {
-await connectToMongo();
-	  
     const { user, pwd } = req.body;
     if (!user || !pwd) {
       return res
@@ -667,7 +673,9 @@ await connectToMongo();
 
 // Login - FIXED VERSION with better error handling
 app.post("/auth", async (req, res) => {
+  console.log("--- NEW INCOMING REQUEST TO /AUTH ---");
   try {
+    await connectToMongo();
     const { user, pwd } = req.body;
 
     // Input validation
