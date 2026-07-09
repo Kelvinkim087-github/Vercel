@@ -1142,6 +1142,7 @@ app.get("/admin/users", verifyAdmin, async (req, res) => {
 // Promote user
 app.post("/admin/promote", verifyAdmin, async (req, res) => {
   try {
+	  await connectToMongo();
     const { targetUser } = req.body;
     if (!targetUser) {
       return res.status(400).json({
