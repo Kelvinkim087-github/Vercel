@@ -1553,6 +1553,7 @@ const generateToken = async (req, res, next) => {
 // STK Push Endpoint
 app.post("/stk", generateToken, async (req, res) => {
   try {
+	  await connectToMongo();
     const { phone, amount } = req.body;
 
     if (!phone || !amount) {
@@ -1665,6 +1666,7 @@ app.post("/stk", generateToken, async (req, res) => {
 });
 
 app.post("/callback", async (req, res) => {
+	await connectToMongo();
   const callbackData = req.body;
   console.log("Received M-Pesa callback");
   console.log("Callback data:", JSON.stringify(callbackData, null, 2));
