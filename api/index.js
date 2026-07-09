@@ -216,7 +216,7 @@ class SAPSessionManager {
 
       this.sessionToken = response.data.SessionId;
       this.sessionCookie = `B1SESSION=${this.sessionToken}`;
-      this.sessionExpiry = Date.now() + 30 * 60 * 1000; // 30 minutes
+      this.sessionExpiry = Date.now() + 2 * 60 * 60 * 1000; // 2 hours
       this.isSessionActive = true;
 
       console.log("SAP Login successful");
