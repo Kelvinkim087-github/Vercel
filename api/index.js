@@ -633,6 +633,7 @@ const handleSAPError = (error, req, res, endpoint) => {
 // Register - FIXED VERSION
 app.post("/register", async (req, res) => {
   try {
+	  await connectToMongo();
     const { user, pwd } = req.body;
     if (!user || !pwd) {
       return res
