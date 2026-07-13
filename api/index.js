@@ -10,8 +10,8 @@ import dotenv from "dotenv";
 import fs from "fs";
 
 // Models
-import User from "./models/User.js";
-import Payment from "./models/paymentModel.js";
+import User from "../models/User.js";
+import Payment from "../models/paymentModel.js";
 
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
